@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنك أسئلة مبادئ الإدارة — النيل 2026</title>
+  <style>
+    :root {
+      --bg: #0b1218;
+      --panel: #121c24;
+      --card: #17232d;
+      --text: #eef4f8;
+      --muted: #9fb0be;
+      --border: #263846;
+      --accent: #14b8a6;
+      --ok: #16a34a;
+      --ok-bg: rgba(22, 163, 74, 0.14);
+      --bad: #dc2626;
+      --bad-bg: rgba(220, 38, 38, 0.14);
+    }
+    html[data-theme="light"] {
+      --bg: #f3f6f8;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ea;
+      --accent: #0f766e;
+      --ok-bg: rgba(22, 163, 74, 0.1);
+      --bad-bg: rgba(220, 38, 38, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .title-pill {
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    button.icon-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .stats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stat {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .stat.ok { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
+    .stat.bad { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+    .container {
+      max-width: 780px;
+      margin: 18px auto;
+      padding: 0 14px;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filter-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .q-head {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .q-num {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .q-text {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+    .opt {
+      width: 100%;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .opt.correct {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+    .opt.wrong {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+    }
+    .opt:disabled { cursor: default; }
+    .badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .explain {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border-right: 4px solid var(--accent);
+      background: var(--panel);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .explain small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .top-fab {
+      position: fixed;
+      left: 16px;
+      bottom: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-actions">
+      <span class="title-pill">مبادئ الإدارة</span>
+      <button class="icon-btn" id="themeBtn" type="button">🌙</button>
+      <button class="icon-btn" id="resetBtn" type="button">↻ إعادة</button>
+    </div>
+    <div class="stats">
+      <span class="stat" id="solvedStat">المحلول: 0 / 0</span>
+      <span class="stat" id="pctStat">النسبة: 0%</span>
+      <span class="stat ok" id="okStat">صح: 0</span>
+      <span class="stat bad" id="badStat">خطأ: 0</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="filters" id="filters"></div>
+    <div id="quiz"></div>
+  </main>
+
+  <button class="top-fab" id="topBtn" type="button" title="للأعلى">^</button>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        section: "السؤال الأول",
+        q: "تختلف وظائف الإدارة عن وظائف المنظمة.",
+        options: ["عبارة صحيحة", "عبارة خاطئة"],
+        answer: 0,
+        explain: "وظائف الإدارة (التخطيط، التنظيم، التوجيه، الرقابة) عامة في أي منظمة، بينما وظائف المنظمة تخصصية مثل الإنتاج والتسويق والتمويل."
+      },
+      {
+        id: 2,
+        section: "السؤال الأول",
+        q: "الوظيفة الأولى من وظائف الإدارة هي:",
+        options: ["وظيفة التخطيط", "وظيفة التنظيم", "وظيفة التوجيه", "وظيفة الرقابة"],
+        answer: 0,
+        explain: "التخطيط يحدد الأهداف والمسار أولاً، وبناءً عليه تُصمم باقي الوظائف الإدارية."
+      },
+      {
+        id: 11,
+        section: "السؤال الأول",
+        q: "لا يمكن لأي منظمة الاعتماد الكامل على المركزية المطلقة أو اللامركزية المطلقة.",
+        options: ["عبارة صحيحة", "عبارة خاطئة"],
+        answer: 0,
+        explain: "العمل الإداري الفعال يوازن بين المركزية واللامركزية حسب حجم المنظمة وطبيعة القرار."
+      },
+      {
+        id: 12,
+        section: "السؤال الأول",
+        q: "الأدلة والكتيبات، المذكرات، الأوامر والتعليمات، الخطابات، كلها أمثلة للاتصالات:",
+        options: ["الاتصالات المكتوبة", "الاتصالات الشفوية", "الاتصالات الهابطة", "الاتصالات الصاعدة"],
+        answer: 0,
+        explain: "جميعها وثائق نصية تُحفظ وتُرجع عند الحاجة، لذلك تُصنف كاتصالات مكتوبة."
+      }
+    ];
+
+    const LETTERS = ["أ", "ب", "ج", "د"];
+    const state = {
+      filter: "الكل",
+      answers: {}
+    };
+
+    const quizEl = document.getElementById("quiz");
+    const filtersEl = document.getElementById("filters");
+
+    function getSections() {
+      const unique = [...new Set(QUESTIONS.map(item => item.section))];
+      return ["الكل", ...unique];
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      getSections().forEach(sec => {
+        const count = sec === "الكل"
+          ? QUESTIONS.length
+          : QUESTIONS.filter(q => q.section === sec).length;
+        const btn = document.createElement("button");
+        btn.className = "filter-btn" + (state.filter === sec ? " active" : "");
+        btn.type = "button";
+        btn.textContent = `${sec} (${count})`;
+        btn.onclick = () => {
+          state.filter = sec;
+          renderFilters();
+          renderQuiz();
+        };
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function updateStats() {
+      const entries = Object.entries(state.answers);
+      const solved = entries.length;
+      let ok = 0;
+      for (const [id, chosen] of entries) {
+        const item = QUESTIONS.find(q => q.id === Number(id));
+        if (item && chosen === item.answer) ok++;
+      }
+      const bad = solved - ok;
+      const pct = solved ? Math.round((ok / solved) * 100) : 0;
+
+      document.getElementById("solvedStat").textContent = `المحلول: ${solved} / ${QUESTIONS.length}`;
+      document.getElementById("pctStat").textContent = `النسبة: ${pct}%`;
+      document.getElementById("okStat").textContent = `صح: ${ok}`;
+      document.getElementById("badStat").textContent = `خطأ: ${bad}`;
+    }
+
+    function renderQuiz() {
+      quizEl.innerHTML = "";
+      const list = state.filter === "الكل"
+        ? QUESTIONS
+        : QUESTIONS.filter(q => q.section === state.filter);
+
+      list.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "q-head";
+        head.innerHTML = `<div class="q-num">${item.id}</div><div class="q-text">${item.q}</div>`;
+        card.appendChild(head);
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "options";
+        const chosen = state.answers[item.id];
+        const answered = chosen !== undefined;
+
+        item.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          btn.disabled = answered;
+
+          if (answered) {
+            if (idx === item.answer) btn.classList.add("correct");
+            else if (idx === chosen) btn.classList.add("wrong");
+          }
+
+          btn.innerHTML = `<span>${optText}</span><span class="badge">${LETTERS[idx] || idx + 1}</span>`;
+          btn.onclick = () => {
+            state.answers[item.id] = idx;
+            updateStats();
+            renderQuiz();
+          };
+          optsWrap.appendChild(btn);
+        });
+
+        card.appendChild(optsWrap);
+
+        if (answered) {
+          const isOk = chosen === item.answer;
+          const box = document.createElement("div");
+          box.className = "explain";
+          box.innerHTML = `<small>${isOk ? "✓ إجابة صحيحة — شرح مبسط:" : "✕ إجابة غير صحيحة — شرح مبسط:"}</small>${item.explain}`;
+          card.appendChild(box);
+        }
+
+        quizEl.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    document.getElementById("themeBtn").onclick = () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("themeBtn").textContent = next === "dark" ? "🌙" : "☀️";
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      state.answers = {};
+      renderQuiz();
+    };
+
+    document.getElementById("topBtn").onclick = () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    renderFilters();
+    renderQuiz();
+  </script>
+</body>
+</html>
